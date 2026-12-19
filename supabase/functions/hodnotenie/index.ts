@@ -16,12 +16,12 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   try {
     const { app, token, q, a, k, ans } = await req.json()
-    const table = app === 'zp' ? 'ucty' : 'ccna_ucty'
     if (!token || !q || !ans || String(ans).length > 3000) return json({ error: 'zlé údaje' }, 400)
     // len prihlásení používatelia appky
-    const url = Deno.env.get('SUPABASE_URL'), sr = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-    const u = await fetch(`${url}/rest/v1/${table}?select=id&token=eq.${encodeURIComponent(token)}`, { headers: { apikey: sr, Authorization: 'Bearer ' + sr } })
-    if (!u.ok || !(await u.json()).length) return json({ error: 'neprihlásený' }, 401)
+    // overenie cez tú istú funkciu, ktorú používa appka (nacitaj / ccna_nacitaj)
+    const url = Deno.env.get('SUPABASE_URL'), pk = req.headers.get('apikey') || ''
+    const u = await fetch(`${url}/rest/v1/rpc/${app === 'zp' ? 'nacitaj' : 'ccna_nacitaj'}`, { method: 'POST', headers: { apikey: pk, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: token }) })
+    if (!u.ok) return json({ error: 'neprihlásený' }, 401)
     const key = Deno.env.get('GEMINI_API_KEY'); if (!key) return json({ error: 'chýba GEMINI_API_KEY' }, 500)
     const model = await pickModel(key)
     const prompt = `${app === 'zp' ? 'Si skúšajúci na skúške členov hasičských jednotiek (DHZO, ZHZ). Ohodnoť ústnu odpoveď uchádzača po slovensky.' : 'Si učiteľ CCNA. Ohodnoť odpoveď študenta po slovensky. CCNA pojmy nechaj v angličtine.'}\nOtázka: ${q}\nVzorová odpoveď: ${a}\nKľúčové body: ${(k || []).join('; ')}\nOdpoveď študenta: ${ans}\n\nBody: 2 = správne a úplné (stačí podstata, aj inými slovami), 1 = čiastočne alebo s menšou chybou, 0 = nesprávne alebo chýba podstata. Buď spravodlivý, nie extrémne prísny. Vráť JSON {"score":0|1|2,"feedback":"2–3 krátke vety: čo bolo dobre, čo chýba alebo je zle"}.`
