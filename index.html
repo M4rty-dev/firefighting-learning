@@ -29,7 +29,7 @@ svg{flex:none}
 .oans textarea{width:100%;box-sizing:border-box;min-height:110px;padding:12px;border-radius:12px;border:1px solid light-dark(#d4d4d8,#3a3a3c);background:var(--card2);color:var(--ink);font:inherit;font-size:16px;resize:vertical;margin-bottom:8px}.oans .btn{width:100%}
 .evr{margin-top:10px;padding:12px;border-radius:12px;border-left:4px solid var(--c);background:var(--card2)}.evr p{margin:6px 0 0}.evr small{display:block;margin-top:6px;color:var(--mut)}.evk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.evk span{font-size:13px;padding:3px 8px;border-radius:8px}.evk .ok{background:light-dark(#dcfce7,#12351f);color:light-dark(#166534,#86efac)}.evk .no{background:light-dark(#fee2e2,#3b1414);color:light-dark(#991b1b,#fca5a5)}
 .strd{margin:12px 0;border:1px solid light-dark(#ddd,#3a3a3c);border-radius:12px;padding:8px 12px}.strd summary{font-weight:700;color:var(--or);cursor:pointer}
-</style>
+.nsub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}</style>
 </head>
 <body>
 <style>
@@ -457,9 +457,9 @@ const LAW=[['Zákon č. 314/2001 Z. z.','o ochrane pred požiarmi','2001/314'],[
 const STL={n:['nepoznám','var(--mut)'],l:['učím sa','var(--or)'],x:['neviem','var(--bad)'],u:['viem','var(--ok)']};
 const RT=[['Neviem','var(--bad)'],['Čiastočne','var(--or)'],['Viem','var(--ok)']];
 const KEY='zp-kviz-v1';
-const VER='2.3.2',VDATE='19. 12. 2026';
+const VER='2.4.0',VDATE='19. 12. 2026';
 const CHANGES=[
- ['2.3.2','19. 12. 2026',['Hodnotenie podľa bodov sa ukáže hneď, AI ho doplní o pár sekúnd']],['2.3.1','19. 12. 2026',['AI hodnotenie volá správnu serverovú funkciu']],['2.3.0','19. 12. 2026',['Ku každej otázke je „Stručne – hlavné body“ (skrátené vypracovanie)','Pri losovaní môžeš odpoveď napísať alebo nadiktovať a appka ju vyhodnotí – ukáže, ktoré hlavné body máš a ktoré chýbajú','Ak je zapnuté AI na serveri, odpoveď hodnotí AI']],['2.2.2','14. 12. 2026',['Z testu nanečisto sa dá odísť tlačidlom ✕, časovač je pod názvom testu']],
+ ['2.4.0','19. 12. 2026',['Testové otázky sú rozdelené podľa otázok skúšky (1, 2, 3…), nie podľa kategórií']],['2.3.2','19. 12. 2026',['Hodnotenie podľa bodov sa ukáže hneď, AI ho doplní o pár sekúnd']],['2.3.1','19. 12. 2026',['AI hodnotenie volá správnu serverovú funkciu']],['2.3.0','19. 12. 2026',['Ku každej otázke je „Stručne – hlavné body“ (skrátené vypracovanie)','Pri losovaní môžeš odpoveď napísať alebo nadiktovať a appka ju vyhodnotí – ukáže, ktoré hlavné body máš a ktoré chýbajú','Ak je zapnuté AI na serveri, odpoveď hodnotí AI']],['2.2.2','14. 12. 2026',['Z testu nanečisto sa dá odísť tlačidlom ✕, časovač je pod názvom testu']],
  ['2.2.1','14. 12. 2026',['Oprava farby „neviem“ v legende ústnej skúšky']],
  ['2.2','13. 12. 2026',['Nová animácia pri losovaní: príde hasičské auto, lafetou nastrieka vylosované číslo a odíde']],
  ['2.1','13. 12. 2026',['Rozloženie pre počítač: menu vľavo, širší obsah, Enter = ďalšia otázka']],
@@ -632,7 +632,7 @@ V.ot=()=>{const c=counts(Q),p=Math.round(c.u/Q.length*100);
  <div id="res">${GQ?gres():ogroups()}</div>`};
 function ogroups(){return `<h2 class="gh">Precvičovanie</h2><div class="group">${row('list','data-set="all"',donut(Q,32,4.5),'<b>Všetky otázky</b>',Q.length)}</div>
  <div class="group">${row('list','data-set="unk"',I.q,'Neznáme otázky<small>ešte si na ne neodpovedal</small>',SETS.unk.f().length)}${row('list','data-set="hard"',I.warn,'Ťažké otázky<small>aspoň raz si odpovedal zle</small>',SETS.hard.f().length)}${row('list','data-set="star"',I.starF,'S hviezdičkou',S.star.length)}</div>
- <h2 class="gh">Podľa témy</h2><div class="group">${CATS.map(c=>{const l=SETS[c.id].f();return row('list',`data-set="${c.id}"`,donut(l,32,4.5),c.n,l.length)}).join('')}</div>
+ <h2 class="gh">Podľa otázky</h2><div class="group">${NUMS.map(n=>{const l=SETS['n'+n].f();return l.length?row('list',`data-set="n${n}"`,donut(l,32,4.5),`<b>Otázka ${n}</b><small class="nsub">${nSub(n)}</small>`,l.length):''}).join('')}</div>
  <p class="note">Otázky sú zostavené z dokumentu „Vypracované otázky ZP členov“. Pokrok sa ukladá v tomto prehliadači.</p>`}
 function gres(){GSR=Q.filter(q=>match(q.q+' '+q.a.join(' '),GQ));return `<p class="note" style="text-align:center">Nájdené ${GSR.length} ${pl(GSR.length,'otázka','otázky','otázok')}</p><div id="gf"></div>`}
 function feed(box,list,h,root,minN){if(!box)return;box._io&&box._io.disconnect();box.innerHTML='';box._n=0;if(!list.length){box.innerHTML=box._empty||'<p class="empty">Žiadne otázky.</p>';return}
@@ -674,7 +674,7 @@ V.st=()=>{const c=counts(Q),p=Math.round(c.u/Q.length*100),tot=Object.values(S.s
  <div class="card scard">${donut(Q,150,16,`<b data-count="${p}" data-suf=" %">0 %</b><small>viem</small>`)}<ul class="legend">${['u','l','x','n'].map(k=>`<li><i class="dot" style="background:${k==='n'?'var(--line)':STL[k][1]}"></i><span>${STL[k][0]}</span><b data-count="${c[k]}">0</b></li>`).join('')}</ul></div>
  <div class="tiles" style="margin-top:14px"><div class="tile"><b data-count="${tot}">0</b><small>odpovedí celkom</small></div><div class="tile"><b data-count="${acc(Q)}" data-suf=" %">0 %</b><small>úspešnosť</small></div><div class="tile"><b style="color:var(--red);display:flex;align-items:center;gap:4px"><span data-count="${sk}">0</span><span style="width:24px;height:24px;display:inline-grid">${I.flame}</span></b><small>${pl(sk,'deň','dni','dní')} v rade</small></div><div class="tile"><b data-count="${today}">0</b><small>odpovedí dnes</small></div></div>
  <div class="card"><h3>Aktivita za 14 dní</h3><div class="bars anim">${days.map(x=>`<div title="${x.a} odpovedí"><i class="${x.a?'':'z'}" style="height:${Math.max(3,x.a/mx*100)}%"></i><small>${['Ne','Po','Ut','St','Št','Pi','So'][x.d.getDay()]}</small></div>`).join('')}</div></div>
- <div class="card anim"><h3>Podľa témy</h3>${CATS.map(cc=>{const l=SETS[cc.id].f(),k=counts(l),n=l.length;return `<button class="row" style="padding:10px 0;display:block" data-act="list" data-set="${cc.id}"><span style="display:flex;justify-content:space-between;gap:10px;font-weight:600"><span>${cc.n}</span><span style="color:var(--mut);font-weight:500">${Math.round(k.u/n*100)} %</span></span><span class="segbar">${['u','l','x'].map(s=>`<i style="--w:${k[s]/n*100}%;background:${STL[s][1]}"></i>`).join('')}</span></button>`}).join('')}</div>
+ <div class="card anim"><h3>Podľa otázky</h3>${NUMS.map(n=>({id:'n'+n,n:'Otázka '+n})).filter(cc=>SETS[cc.id].f().length).map(cc=>{const l=SETS[cc.id].f(),k=counts(l),n=l.length;return `<button class="row" style="padding:10px 0;display:block" data-act="list" data-set="${cc.id}"><span style="display:flex;justify-content:space-between;gap:10px;font-weight:600"><span>${cc.n}</span><span style="color:var(--mut);font-weight:500">${Math.round(k.u/n*100)} %</span></span><span class="segbar">${['u','l','x'].map(s=>`<i style="--w:${k[s]/n*100}%;background:${STL[s][1]}"></i>`).join('')}</span></button>`}).join('')}</div>
  <div class="card anim"><h3>Ústna skúška</h3>${(()=>{const o=ocounts(),nn=M.length-o[0]-o[1]-o[2];return `<div class="segbar" style="height:12px">${[2,1,0].map(v=>`<i style="--w:${o[v]/M.length*100}%;background:${RT[v][1]}"></i>`).join('')}</div><ul class="legend" style="margin-top:10px">${[2,1,0].map(v=>`<li><i class="dot" style="background:${RT[v][1]}"></i><span>${RT[v][0]}</span><b>${o[v]}</b></li>`).join('')}<li><i class="dot" style="background:var(--line)"></i><span>Neskúšané témy</span><b>${nn}</b></li></ul>`})()}</div>`};
 const seg=(k,o)=>`<div class="seg" role="group">${o.map(([v,l])=>`<button data-act="set" data-k="${k}" data-v="${v}" aria-pressed="${String(S.set[k])===String(v)}">${l}</button>`).join('')}</div>`;
 const tog=k=>`<button class="tog" role="switch" aria-checked="${!!S.set[k]}" data-act="tog" data-k="${k}" aria-label="Prepínač"></button>`;
@@ -799,6 +799,8 @@ const gl=p=>{const l=GL.filter(g=>!p.q||match(g.join(' '),p.q));return l.length?
 
 /* ---------- oral exam ---------- */
 const NUMS=[...new Set(M.map(m=>m.id.slice(0,-1)))];
+NUMS.forEach(n=>SETS['n'+n]={t:'Otázka '+n,f:()=>Q.filter(q=>String(q.t).slice(0,-1)===n)});
+const nSub=n=>esc(M.filter(m=>m.id.slice(0,-1)===n).map(m=>m.t).join(' · '));
 const subs=k=>M.filter(m=>m.id.slice(0,-1)===k);
 const ocounts=()=>{const c=[0,0,0];M.forEach(m=>{const t=S.tp[m.id];if(t)c[t.r]++});return c};
 function drawPool(){let p=NUMS;if(S.set.pool==='weak')p=NUMS.filter(k=>subs(k).some(m=>!S.tp[m.id]||S.tp[m.id].r<2));else if(S.set.pool==='new')p=NUMS.filter(k=>!S.or.some(o=>o.n===k));
