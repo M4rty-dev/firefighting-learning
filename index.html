@@ -457,9 +457,9 @@ const LAW=[['Zákon č. 314/2001 Z. z.','o ochrane pred požiarmi','2001/314'],[
 const STL={n:['nepoznám','var(--mut)'],l:['učím sa','var(--or)'],x:['neviem','var(--bad)'],u:['viem','var(--ok)']};
 const RT=[['Neviem','var(--bad)'],['Čiastočne','var(--or)'],['Viem','var(--ok)']];
 const KEY='zp-kviz-v1';
-const VER='2.4.0',VDATE='19. 12. 2026';
+const VER='2.4.1',VDATE='19. 12. 2026';
 const CHANGES=[
- ['2.4.0','19. 12. 2026',['Testové otázky sú rozdelené podľa otázok skúšky (1, 2, 3…), nie podľa kategórií']],['2.3.2','19. 12. 2026',['Hodnotenie podľa bodov sa ukáže hneď, AI ho doplní o pár sekúnd']],['2.3.1','19. 12. 2026',['AI hodnotenie volá správnu serverovú funkciu']],['2.3.0','19. 12. 2026',['Ku každej otázke je „Stručne – hlavné body“ (skrátené vypracovanie)','Pri losovaní môžeš odpoveď napísať alebo nadiktovať a appka ju vyhodnotí – ukáže, ktoré hlavné body máš a ktoré chýbajú','Ak je zapnuté AI na serveri, odpoveď hodnotí AI']],['2.2.2','14. 12. 2026',['Z testu nanečisto sa dá odísť tlačidlom ✕, časovač je pod názvom testu']],
+ ['2.4.1','19. 12. 2026',['Odstránené AI hodnotenie, odpoveď sa hodnotí podľa hlavných bodov']],['2.4.0','19. 12. 2026',['Testové otázky sú rozdelené podľa otázok skúšky (1, 2, 3…), nie podľa kategórií']],['2.3.2','19. 12. 2026',['Hodnotenie podľa bodov sa ukáže hneď, AI ho doplní o pár sekúnd']],['2.3.1','19. 12. 2026',['AI hodnotenie volá správnu serverovú funkciu']],['2.3.0','19. 12. 2026',['Ku každej otázke je „Stručne – hlavné body“ (skrátené vypracovanie)','Pri losovaní môžeš odpoveď napísať alebo nadiktovať a appka ju vyhodnotí – ukáže, ktoré hlavné body máš a ktoré chýbajú','Ak je zapnuté AI na serveri, odpoveď hodnotí AI']],['2.2.2','14. 12. 2026',['Z testu nanečisto sa dá odísť tlačidlom ✕, časovač je pod názvom testu']],
  ['2.2.1','14. 12. 2026',['Oprava farby „neviem“ v legende ústnej skúšky']],
  ['2.2','13. 12. 2026',['Nová animácia pri losovaní: príde hasičské auto, lafetou nastrieka vylosované číslo a odíde']],
  ['2.1','13. 12. 2026',['Rozloženie pre počítač: menu vľavo, širší obsah, Enter = ďalšia otázka']],
@@ -768,7 +768,7 @@ const STR={"1a": {"h": "<ul>\n<li><b>Zákon 314/2001 Z.z. o ochrane pred požiar
 const strHtml=id=>STR[id]?`<div class="strc"><b class="strh">Stručne – hlavné body</b>${STR[id].h}</div>`:'';
 const evN=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9,.% ]+/g,' ');
 function evHit(ans,k){const a=' '+evN(ans)+' ';return k.split(/\s+alebo\s+|\s*\/\s*|\s*\+\s*/).some(alt=>{const w=evN(alt).split(/\s+/).filter(x=>x.length>1&&!['a','sa','na','do','od','pri','je','su','po'].includes(x));return w.length&&w.filter(x=>a.includes(x.length>5?x.slice(0,x.length-2):x)).length>=Math.ceil(w.length*.67)})}
-let AIOK=true;
+let AIOK=false;
 async function aiGrade(m,ans){if(!AIOK||!C.token||!CLOUD_URL)return null;
  const r=await fetch(CLOUD_URL+'/functions/v1/kontrola',{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD_KEY,Authorization:'Bearer '+CLOUD_KEY},body:JSON.stringify({app:'zp',token:C.token,q:m.t,a:(STR[m.id]?STR[m.id].h.replace(/<[^>]+>/g,' '):m.b.join(' ')).replace(/\s+/g,' ').slice(0,3000),k:STR[m.id]?STR[m.id].k:[],ans})});
  if(r.status===404){AIOK=false;return null}const v=await r.json();if(!r.ok)throw new Error(v.error||'http '+r.status);return{sc:v.score,fb:v.feedback}}
